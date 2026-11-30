@@ -1,0 +1,174 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+// Item Class representing collectible objects
+class Item {
+private:
+    string itemName;
+
+public:
+    Item(string name = "") {
+        itemName = name;
+    }
+
+    string getItemName() const {
+        return itemName;
+    }
+
+    void setItemName(string name) {
+        itemName = name;
+    }
+};
+
+// Room Class using constructors for room setup
+class Room {
+private:
+    string roomName;
+    string description;
+    bool containsKey;
+
+public:
+    Room(string name = "", string desc = "", bool key = false) {
+        roomName = name;
+        description = desc;
+        containsKey = key;
+    }
+
+    string getRoomName() const {
+        return roomName;
+    }
+
+    string getDescription() const {
+        return description;
+    }
+
+    bool hasKey() const {
+        return containsKey;
+    }
+
+    void removeKey() {
+        containsKey = false;
+    }
+};
+
+// Player Class with encapsulated inventory and state
+class Player {
+private:
+    int currentRoom;
+    Item inventory;
+    bool keyCollected;
+
+public:
+    Player(int startRoom = 0) {
+        currentRoom = startRoom;
+        keyCollected = false;
+    }
+
+    int getCurrentRoom() const {
+        return currentRoom;
+    }
+
+    void setCurrentRoom(int room) {
+        currentRoom = room;
+    }
+
+    bool hasKey() const {
+        return keyCollected;
+    }
+
+    string getInventoryItemName() const {
+        return inventory.getItemName();
+    }
+
+    void pickUpKey() {
+        keyCollected = true;
+        inventory = Item("Rusty Key");
+        cout << "\n[Inventory]: Collected " << inventory.getItemName() << "!\n";
+    }
+};
+
+int main() {
+    // Setting up rooms using constructors
+    Room rooms[4] = {
+        Room("Entrance", "The main foyer of the haunted mansion. Doors lead to Library and Bedroom.", false),
+        Room("Library", "A dusty room with old bookshelves. A shiny key rests on the desk.", true),
+        Room("Bedroom", "A dark, freezing room. A ghost floats near the bed!", false),
+        Room("Exit", "The main exit door leading outside.", false)
+    };
+
+    Player player(0);
+    int choice;
+
+    cout << "==========================================\n";
+    cout << " HAUNTED MANSION GAME (CA-2 OOP EDITION)\n";
+    cout << "==========================================\n";
+    cout << "\nYou are inside a haunted mansion! Find the key and escape.\n";
+
+    while (player.getCurrentRoom() != 3) {
+        int current = player.getCurrentRoom();
+        cout << "\n------------------------------------------\n";
+        cout << "Current Room: " << rooms[current].getRoomName() << "\n";
+        cout << rooms[current].getDescription() << "\n";
+
+        switch (current) {
+            case 0: // Entrance
+                cout << "\n1. Go to Library\n";
+                cout << "2. Go to Bedroom\n";
+                cout << "Enter choice: ";
+                cin >> choice;
+
+                if (choice == 1)
+                    player.setCurrentRoom(1);
+                else if (choice == 2)
+                    player.setCurrentRoom(2);
+                else
+                    cout << "Invalid choice! Try again.\n";
+                break;
+
+            case 1: // Library
+                if (rooms[1].hasKey() && !player.hasKey()) {
+                    player.pickUpKey();
+                    rooms[1].removeKey();
+                }
+
+                cout << "\n1. Go to Entrance\n";
+                cout << "2. Go to Exit\n";
+                cout << "Enter choice: ";
+                cin >> choice;
+
+                if (choice == 1) {
+                    player.setCurrentRoom(0);
+                } else if (choice == 2) {
+                    if (player.hasKey()) {
+                        player.setCurrentRoom(3);
+                    } else {
+                        cout << "\nThe Exit is locked! You need a key.\n";
+                    }
+                } else {
+                    cout << "Invalid choice! Try again.\n";
+                }
+                break;
+
+            case 2: // Bedroom
+                cout << "\nOh no! A ghost is here!\n";
+                cout << "1. Go to Entrance\n";
+                cout << "Enter choice: ";
+                cin >> choice;
+
+                if (choice == 1)
+                    player.setCurrentRoom(0);
+                else
+                    cout << "Invalid choice! Try again.\n";
+                break;
+        }
+    }
+
+    cout << "\n==========================================\n";
+    cout << "Congratulations! Using the " << player.getInventoryItemName() << ", you escaped!\n";
+    cout << "GAME OVER!\n";
+    cout << "==========================================\n";
+
+    return 0;
+}
